@@ -89,7 +89,7 @@ module AresMUSH
           scene_pacing: Scenes.scene_pacing.first,
           temp_room: temp_room,
           last_activity: Time.now,
-          icdate: ICTime.ictime.strftime("%Y-%m-%d"))
+          icdate: ICTime.ictime.strftime("Day %d, Month %m, Turn %y of the 9th Pass"))
 
       Global.logger.info "Scene #{scene.id} started by #{enactor.name} in #{temp_room ? 'temp room' : enactor.room.name}."
 

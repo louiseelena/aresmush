@@ -37,7 +37,7 @@ module AresMUSH
           port: Global.read_config('server', 'port'),
           description: Global.read_config('game', 'description'),
           website_welcome: Website.welcome_text,
-          ictime: ICTime.ic_datestr(ICTime.ictime),
+          ictime: ICTime.ictime.strftime("day %d, month %m, turn %y of the 9th Pass"),
           scene_start_date: ICTime.ictime.strftime("%Y-%m-%d"),
           unread_scenes_count: unread_scenes.count,
           date_entry_format: Global.read_config("datetime", 'date_entry_format_help').upcase,

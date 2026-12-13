@@ -20,7 +20,6 @@ module AresMUSH
         chars.uniq.sort_by { |c| c.name }.map { |c| {
                   id: c.id,
                   name: c.name,
-                  nick: Demographics.nickname(c),
 			avatar: Website.avatar_info(c)
                 }}
       end
