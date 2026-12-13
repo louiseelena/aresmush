@@ -8,7 +8,7 @@ module AresMUSH
       # @return [string] - A single string containing one or more CSS classes to include on the icon div.
       
       def self.custom_icon_classes(char)
-        return ""
+  	return (Character.derive_emblem(char) || "").gsub(" ","-")
       end
 
     end

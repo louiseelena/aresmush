@@ -25,6 +25,7 @@ module AresMUSH
         group_names.each_with_index do |group_name, index|
           npcs_in_group = (npc_groups[group_name] || []).sort_by { |n| n.name }.map { |c| {
               name: c.name,
+		nick: c.nick,
               avatar: Website.avatar_info(c)
               }
             }
@@ -49,7 +50,8 @@ module AresMUSH
               name: subgroup_name,
               chars: chars_in_subgroup.sort_by { |c| c.name }.map { |c| {
                       name: c.name,
-                      avatar: Website.avatar_info(c)
+                      nick: c.nick,
+			avatar: Website.avatar_info(c)
                       }
                     }
             }

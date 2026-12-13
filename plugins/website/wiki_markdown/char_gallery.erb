@@ -3,7 +3,7 @@
 
 <% chars.each do |char| %>
 
-  <div class="icon-gallery-item">
+  <div class="icon-gallery-item <%= char[:color] %>">
 
       <div class="log-icon-container">
           <a href="/char/<%= char[:name] %>">
@@ -17,7 +17,7 @@
 
       <div class="log-icon-title-container">
           <div class="log-icon-title">
-           <%= char[:name] %>
+           <%= char[:nick] %>
           </div>
       </div>
 
