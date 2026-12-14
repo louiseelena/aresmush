@@ -7,13 +7,14 @@ module AresMUSH
         error = Website.check_login(request, true)
         return error if error
         
-        group_key = (Global.read_config("website", "character_gallery_group") || "faction").downcase
-        npc_groups = Character.all.select { |c| c.is_npc? && !c.idled_out? }
-           .group_by { |c| get_group_value(c, group_key) }
-        char_groups = Chargen.approved_chars.group_by { |c| get_group_value(c, group_key) }
-        
-        groups = []
-        
+group_key = (Global.read_config("website", "character_gallery_group") || "faction").downcase
+npcs = Character.all.select { |c| c.is_npc? && !c.idled_out? }
+all_chars = (Chargen.approved_chars + npcs).uniq
+
+npc_groups = {}
+char_groups = all_chars.group_by { |c| get_group_value(c, group_key) }
+
+groups = []        
         char_group_names = char_groups.keys
         npc_group_names = npc_groups.keys
         group_names = char_group_names.concat(npc_group_names).uniq
@@ -26,6 +27,7 @@ module AresMUSH
           npcs_in_group = (npc_groups[group_name] || []).sort_by { |n| n.name }.map { |c| {
               name: c.name,
 		nick: c.nick,
+		npc: c.is_npc?,
               avatar: Website.avatar_info(c)
               }
             }
