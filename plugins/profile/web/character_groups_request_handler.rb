@@ -25,7 +25,7 @@ groups = []
                 
         group_names.each_with_index do |group_name, index|
           npcs_in_group = (npc_groups[group_name] || []).sort_by { |n| n.name }.map { |c| {
-              name: c.name,
+              	name: c.name,
 		nick: c.nick,
 		npc: c.is_npc?,
               avatar: Website.avatar_info(c)
@@ -53,6 +53,7 @@ groups = []
               chars: chars_in_subgroup.sort_by { |c| c.name }.map { |c| {
                       name: c.name,
                       nick: c.nick,
+			npc: c.is_npc?,
 			avatar: Website.avatar_info(c)
                       }
                     }

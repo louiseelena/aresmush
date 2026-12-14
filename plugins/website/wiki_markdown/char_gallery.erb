@@ -1,10 +1,12 @@
 
 <div class="icon-gallery">
-
 <% chars.each do |char| %>
-
   <div class="icon-gallery-item <%= char[:color] %>">
-
+        <% if char[:npc] == true %>
+        <span class="badge npc-badge">NPC</span>
+	<% else %>
+	<span class="gallery-spacer"></span>
+        <% end %>
       <div class="log-icon-container">
           <a href="/char/<%= char[:name] %>">
              <% if char[:avatar] %>
