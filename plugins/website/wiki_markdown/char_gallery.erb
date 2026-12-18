@@ -4,6 +4,8 @@
   <div class="icon-gallery-item <%= char[:color] %>">
         <% if char[:npc] == true %>
         <span class="badge npc-badge">NPC</span>
+	<% elsif char[:roster] == true %>
+	<span class="badge npc-badge">ROSTER</span>
 	<% else %>
 	<span class="gallery-spacer"></span>
         <% end %>
