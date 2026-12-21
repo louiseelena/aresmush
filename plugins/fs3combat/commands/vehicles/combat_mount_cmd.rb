@@ -18,7 +18,8 @@ module AresMUSH
       end
 
       def required_args
-        [ self.name, self.mount ]
+       # The mount can be left off: a dragonrider with no mount named gets their own dragon.
+        [ self.name ]
       end
       
       def check_mounts_allowed
@@ -26,10 +27,13 @@ module AresMUSH
         return nil
       end
       
-      def check_valid_mount
-        return t('fs3combat.invalid_mount') if !FS3Combat.mount(self.mount)
-        return nil
-      end
+      # The mount is checked in handle rather than in a check_ method, because whether a
+      # dragon's name is valid depends on who is mounting.
+       def handle
+         FS3Combat.with_a_combatant(name, client, enactor) do |combat, combatant|     
+           if (combatant.is_in_vehicle?)
+             return
+           end
       
       def handle
         FS3Combat.with_a_combatant(name, client, enactor) do |combat, combatant|     
@@ -38,17 +42,30 @@ module AresMUSH
             return
           end
 
-          if (FS3Combat.is_dragon_mount?(self.mount) && !combatant.is_npc? && !FS3Combat.dragon_name(combatant))
+          mount_type = FS3Combat.resolve_mount_type(combatant, self.mount)
+          if (!mount_type)
+            client.emit_failure t('fs3combat.invalid_mount')
+            return
+          end
+
+          is_dragon = FS3Combat.is_dragon_mount?(mount_type)
+
+          if (is_dragon && !FS3Combat.mount(mount_type))
+            client.emit_failure t('fs3combat.dragon_mount_not_configured', :mount => mount_type)
+            return
+          end
+
+          if (is_dragon && !combatant.is_npc? && !FS3Combat.dragon_name(combatant))
             client.emit_failure t('fs3combat.no_dragon_demographic', :name => combatant.name)
             return
           end
              
-          combatant.update(mount_type: self.mount)
-          dragon = FS3Combat.is_dragon_mount?(self.mount) ? FS3Combat.dragon_name(combatant) : nil
+          combatant.update(mount_type: mount_type)
+          dragon = is_dragon ? FS3Combat.dragon_name(combatant) : nil
           if (dragon)
             FS3Combat.emit_to_combat combat, t('fs3combat.mounted_dragon', :name => combatant.name, :dragon => dragon)
           else
-            FS3Combat.emit_to_combat combat, t('fs3combat.mounted', :name => combatant.name, :mount => self.mount)
+            FS3Combat.emit_to_combat combat, t('fs3combat.mounted', :name => combatant.name, :mount => mount_type)
         end
         end
       end
