@@ -61,6 +61,7 @@ module AresMUSH
             
       combatant.update(luck: nil)
       combatant.update(posed: false)
+      combatant.update(gone_between: false)
       combatant.update(recoil: 0)
       FS3Combat.reset_stress(combatant)
       
@@ -313,6 +314,17 @@ module AresMUSH
     # Returns { hit: true/false, attacker_net_successes: #, message: explains miss reason }
     def self.determine_attack_margin(combatant, target, mod = 0, called_shot = nil, mount_hit = false)
       weapon = combatant.weapon
+
+       # Once someone has gone between, anything acting later in the turn can't reach them.
+      if (target.gone_between)
+        combatant.log "Attack Margin: #{target.name} has gone between."
+        return {
+          message: t('fs3combat.attack_target_between', :name => combatant.name, :target => target.name),
+          hit: false,
+          attacker_net_successes: 0
+        }
+      end
+    
       attack_roll = FS3Combat.roll_attack(combatant, target, mod - combatant.recoil)
       defense_roll = FS3Combat.roll_defense(target, weapon)
       
