@@ -1,0 +1,153 @@
+module AresMUSH
+  module FS3Combat
+
+    # ---- Config ----
+
+    # The mount type (from the fs3combat 'mounts' config) that means "riding your dragon".
+    def self.dragon_mount_type
+      Global.read_config("fs3combat", "dragon_mount_type") || "Dragon"
+    end
+
+    # The npc_types entry used for dragon stats (Wounds modifier, etc.).
+    def self.dragon_npc_type
+      Global.read_config("fs3combat", "dragon_npc_type") || FS3Combat.default_npc_type
+    end
+
+    # The combatant type(s) that count as Thread for combat/between.
+    def self.thread_combatant_types
+      types = Global.read_config("fs3combat", "thread_combatant_types") || [ "Thread" ]
+      types.map { |t| t.upcase }
+    end
+
+    # ---- Dragons ----
+
+    def self.is_dragon_mount?(mount_type)
+      !!mount_type && mount_type.upcase == FS3Combat.dragon_mount_type.upcase
+    end
+
+    # The dragon's name, taken from the rider's 'dragon' demographic.  Nil for NPCs
+    # or characters without one.
+    def self.dragon_name(combatant)
+      return nil if !combatant || combatant.is_npc?
+      combatant.character.demographic('dragon')
+    end
+
+    # True if the combatant is riding their own named dragon.
+    def self.is_riding_dragon?(combatant)
+      FS3Combat.is_dragon_mount?(combatant.mount_type) && !!FS3Combat.dragon_name(combatant)
+    end
+
+    # Name to show for whatever the combatant is riding.
+    def self.mount_display_name(combatant)
+      FS3Combat.dragon_name(combatant) && FS3Combat.is_dragon_mount?(combatant.mount_type) ?
+        FS3Combat.dragon_name(combatant) : combatant.mount_type
+    end
+
+    # Finds (or creates) the persistent NPC record that holds the dragon's wounds.
+    # It is linked to the rider, not to a combat, so wounds carry over between fights
+    # and heal over time like a character's.
+    def self.find_or_create_dragon(char)
+      name = char.demographic('dragon')
+      return nil if !name
+
+      dragon = char.dragon_mount
+      if (dragon)
+        # Keep the record in step if the demographic was changed.
+        dragon.update(name: name) if dragon.name != name
+        return dragon
+      end
+
+      dragon = Npc.create(name: name, level: FS3Combat.dragon_npc_type)
+      char.update(dragon_mount: dragon)
+      dragon
+    end
+
+    # Returns the dragon NPC record if the target is riding their dragon, or nil.
+    def self.mount_dragon(target)
+      return nil if !FS3Combat.is_riding_dragon?(target)
+      FS3Combat.find_or_create_dragon(target.character)
+    end
+
+    # Rolls damage against the dragon itself, inflicts it, and checks whether the
+    # dragon is taken out (throwing the rider).  Returns the effect text.
+    def self.resolve_dragon_hit(attacker, rider, dragon, attacker_net_successes)
+      weapon = attacker.weapon
+      lethality = FS3Combat.weapon_stat(weapon, "lethality") || 0
+      hit_mod = [[(attacker_net_successes - 1) * 5, 0].max, 25].min
+      random = rand(100)
+
+      # -30 matches a hit to a non-vital location in determine_damage.
+      total = random - 30 + lethality + hit_mod + dragon.wound_modifier
+
+      table = FS3Combat.damage_table
+      if (total < table["GRAZE"])
+        damage = "GRAZE"
+      elsif (total < table["FLESH"])
+        damage = "FLESH"
+      elsif (total < table["IMPAIR"])
+        damage = "IMPAIR"
+      else
+        damage = "INCAP"
+      end
+        
+      rider.log "Dragon damage: dragon=#{dragon.name} wpn=#{weapon} lth=#{lethality} hit=#{hit_mod} " +
+        "wounds=#{dragon.wound_modifier} rand=#{random} total=#{total} dmg=#{damage}"
+
+      is_stun = FS3Combat.weapon_is_stun?(weapon)
+      FS3Combat.inflict_damage(dragon, damage, "#{weapon} - #{dragon.name}", is_stun, !rider.combat.is_real)
+
+      effect = t('fs3combat.dragon_wounded', :dragon => dragon.name, :damage => FS3Combat.display_severity(damage))
+
+      if (damage != "GRAZE" && FS3Combat.dragon_ko?(rider, dragon))
+        rider.inflict_damage('IMPAIR', 'Fall Damage', true, false)
+        rider.update(mount_type: nil)
+        effect << " #{t('fs3combat.dragon_ko', :dragon => dragon.name, :name => rider.name)}"
+      end
+
+      effect
+    end
+
+    # Toughness roll for the dragon, penalised by its accumulated wounds (like a KO roll).
+    def self.dragon_ko?(rider, dragon)
+      toughness = FS3Combat.mount_stat(rider.mount_type, 'toughness').to_i
+      damage_mod = FS3Combat.total_damage_mod(dragon)
+      roll = FS3Skills.one_shot_die_roll(toughness + damage_mod + damage_mod)[:successes]
+      rider.log "Dragon KO check: dragon=#{dragon.name} tough=#{toughness} damage=#{damage_mod} roll=#{roll}"
+      roll <= 0
+    end
+
+    def self.heal_dragon_wounds(char)
+      dragon = char.dragon_mount
+      return if !dragon
+      dragon.damage.select { |d| d.healing_points > 0 }.each do |d|
+        FS3Combat.heal(d, 1)
+      end
+    end
+
+    # ---- Between ----
+
+    def self.is_thread?(combatant)
+      !!combatant.combatant_type && FS3Combat.thread_combatant_types.include?(combatant.combatant_type.upcase)
+    end
+
+    # Thread combatants whose action this turn is aimed at the given combatant.
+    def self.threads_attacking(combatant)
+      combatant.combat.active_combatants.select do |c|
+        next false if c.id == combatant.id
+        next false if c.is_ko
+        next false if !FS3Combat.is_thread?(c)
+        action = c.action
+        next false if !action || !action.targets
+        action.targets.map { |t| t.id }.include?(combatant.id)
+      end
+    end
+
+    def self.destroy_thread(thread)
+      thread.log "#{thread.name} destroyed by going between."
+      thread.update(is_ko: true)
+      thread.update(action_klass: nil)
+      thread.update(action_args: nil)
+      # NPCs that are KO'd are removed from combat in reset_for_new_turn.
+    end
+  end
+end
