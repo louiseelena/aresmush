@@ -8,7 +8,8 @@ module AresMUSH
         Global.logger.debug "Time for healing."
         
         Character.all.each do |c|
-          FS3Combat.heal_wounds(c)   
+          FS3Combat.heal_wounds(c) 
+          FS3Combat.heal_dragon_wounds(c)
         end
         
         Healing.all.each do |h|
