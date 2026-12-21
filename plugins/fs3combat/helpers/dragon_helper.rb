@@ -17,7 +17,7 @@ module AresMUSH
 
     # The demographic that says what kind of dragon a character has, e.g. "Gold" or "Gold Dragon".
     def self.dragon_type_demographic
-      Global.read_config("fs3combat", "dragon_type_demographic") || "color"
+      Global.read_config("fs3combat", "dragon_type_field") || "color"
     end
 
     # The npc_types entry used for dragon stats (Wounds modifier, etc.).
@@ -42,7 +42,10 @@ module AresMUSH
     # "Gold" and "Gold Dragon" both match a "Gold Dragon" mount.  Nil if unset or unknown.
     def self.dragon_mount_type_for(combatant)
       return nil if !combatant || combatant.is_npc?
-      colour = combatant.character.demographic(FS3Combat.dragon_type_demographic).to_s.strip.upcase
+      char = combatant.character
+      field = FS3Combat.dragon_type_field
+      colour = char.group(field) || char.demographic(field)
+      colour = colour.to_s.strip.upcase
       return nil if colour.empty?
       FS3Combat.dragon_mount_types.find { |t| t.upcase == colour || t.upcase == "#{colour} DRAGON" }
     end
@@ -73,7 +76,7 @@ module AresMUSH
       type = FS3Combat.dragon_mount_type_for(combatant)
         if (!type)
           return { error: t('fs3combat.no_dragon_type', :name => combatant.name, :dragon => dragon,
-            :demographic => FS3Combat.dragon_type_demographic, :types => FS3Combat.dragon_mount_types.join(", ")) }
+            :field => FS3Combat.dragon_type_field, :types => FS3Combat.dragon_mount_types.join(", ")) }
         end
         return { type: type }
       end
