@@ -176,14 +176,22 @@ module AresMUSH
 
         # ---- Dragonflame ----
 
+       # ---- Dragonflame ----
+
     # Name of the weapon (in the fs3combat 'weapons' config) used for flame attacks.
-    def self.dragonflame_weapon
-      Global.read_config("fs3combat", "dragonflame_weapon") || "Dragonflame"
+    def self.dragonflame_weapon(combatant = nil)
+      default_weapon = Global.read_config("fs3combat", "dragonflame_weapon") || "Dragonflame"
+      return default_weapon if !combatant || combatant.is_npc?
+
+      color = combatant.character.group('color').to_s.strip
+      color.empty? ? default_weapon : color.capitalize
     end
 
     # Firestone a dragon starts each combat with (and gets back from combat/firestone).
-    def self.dragonflame_max_ammo
-      Global.read_config("fs3combat", "dragonflame_max_ammo") || 6
+    def self.dragonflame_max_ammo(combatant = nil)
+      weapon = FS3Combat.dragonflame_weapon(combatant)
+      ammo = FS3Combat.weapon_stat(weapon, "ammo")
+      ammo ? ammo.to_i : (Global.read_config("fs3combat", "dragonflame_max_ammo") || 6)
     end
 
     # Firestone used by a burst.  This is also the most targets a burst can have.
@@ -198,7 +206,7 @@ module AresMUSH
 
     # Nil means the dragon hasn't flamed yet this combat, so it has a full load.
     def self.firestone_left(combatant)
-      combatant.firestone.nil? ? FS3Combat.dragonflame_max_ammo : combatant.firestone
+      combatant.firestone.nil? ? FS3Combat.dragonflame_max_ammo(combatant) : combatant.firestone
     end
 
     def self.spend_firestone(combatant, amount)
@@ -211,7 +219,7 @@ module AresMUSH
     # One gout of flame at one target.  Uses the dragonflame weapon's stats and skill,
     # not the rider's own weapon.
     def self.flame_target(combatant, target)
-      weapon = FS3Combat.dragonflame_weapon
+      weapon = FS3Combat.dragonflame_weapon(combatant)
       dragon = FS3Combat.mount_display_name(combatant)
 
       if (target.gone_between)
@@ -230,6 +238,7 @@ module AresMUSH
 
       FS3Combat.resolve_attack(combatant, dragon, target, weapon, net)
     end
+
 
     # ---- Between ----
 
