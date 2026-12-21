@@ -184,8 +184,13 @@ module AresMUSH
       return default_weapon if !combatant || combatant.is_npc?
 
       color = combatant.character.group('color').to_s.strip
-      color.empty? ? default_weapon : color.capitalize
+      return default_weapon if color.empty?
+
+      weapon_name = "#{color.capitalize} Dragon"
+      matched = (FS3Combat.weapons || {}).keys.find { |k| k.upcase == weapon_name.upcase }
+      matched || weapon_name
     end
+
 
     # Firestone a dragon starts each combat with (and gets back from combat/firestone).
     def self.dragonflame_max_ammo(combatant = nil)
