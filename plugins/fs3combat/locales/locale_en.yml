@@ -313,6 +313,8 @@ en:
         dragon_wounded: "(%{dragon} takes a %{damage} wound)"
         dragon_ko: "(%{dragon} is %xrout of the fight%xn and %{name} falls - %xyImpaired%xn wound from fall damage)"
         mounted_dragon: "%{name} is mounted on %{dragon}."
+        dragon_mount_not_configured: "There's no '%{mount}' entry in the fs3combat mounts config.  Ask staff to add it."
+        no_dragon_type: "%{name} needs to set the '%{demographic}' demographic to say what kind of dragon %{dragon} is (one of: %{types}), or use combat/mount <type>."
         no_dragon_demographic: "%{name} doesn't have a dragon set.  Set the 'dragon' demographic first."
         attack_target_between: "%{name} attacks %{target}, but they've already gone %xhbetween%xn."
         
