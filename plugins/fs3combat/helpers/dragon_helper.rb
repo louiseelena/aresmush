@@ -180,23 +180,20 @@ module AresMUSH
 
     # Name of the weapon (in the fs3combat 'weapons' config) used for flame attacks.
     def self.dragonflame_weapon(combatant = nil)
-      default_weapon = Global.read_config("fs3combat", "dragonflame_weapon") || "Dragonflame"
-      return default_weapon if !combatant || combatant.is_npc?
-
-      color = combatant.character.group('color').to_s.strip
-      return default_weapon if color.empty?
-
-      weapon_name = "#{color.capitalize} Dragon"
-      matched = (FS3Combat.weapons || {}).keys.find { |k| k.upcase == weapon_name.upcase }
-      matched || weapon_name
+      Global.read_config("fs3combat", "dragonflame_weapon") || "Dragonflame"
     end
-
 
     # Firestone a dragon starts each combat with (and gets back from combat/firestone).
     def self.dragonflame_max_ammo(combatant = nil)
-      weapon = FS3Combat.dragonflame_weapon(combatant)
-      ammo = FS3Combat.weapon_stat(weapon, "ammo")
-      ammo ? ammo.to_i : (Global.read_config("fs3combat", "dragonflame_max_ammo") || 6)
+      default_ammo = FS3Combat.weapon_stat(FS3Combat.dragonflame_weapon(combatant), "ammo") ||
+                     Global.read_config("fs3combat", "dragonflame_max_ammo") || 6
+      return default_ammo.to_i if !combatant || combatant.is_npc?
+
+      color = combatant.character.group('color').to_s.strip
+      return default_ammo.to_i if color.empty?
+
+      special_ammo = FS3Combat.weapon_special_stat(color.capitalize, "ammo")
+      special_ammo ? special_ammo.to_i : default_ammo.to_i
     end
 
     # Firestone used by a burst.  This is also the most targets a burst can have.
