@@ -25,7 +25,7 @@ module AresMUSH
       
       def one_word_command
         switch = cmd.switch ? cmd.switch.downcase : nil
-        switch == "pass" || switch == "reload" || switch == "evade" || switch == "between"
+        switch == "pass" || switch == "reload" || switch == "evade" || switch == "between" || switch == "firestone"
       end
       
       def check_can_act
