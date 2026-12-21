@@ -1,6 +1,7 @@
 module AresMUSH
   class Character    
     collection :damage, "AresMUSH::Damage"
+    reference :dragon_mount, "AresMUSH::Npc"
     attribute :combats_participated_in, :type => DataType::Integer
     
     before_delete :cleanup_combat
@@ -15,6 +16,9 @@ module AresMUSH
     
     def cleanup_combat
       self.delete_damage
+      if (self.dragon_mount)
+        self.dragon_mount.delete
+      end
       if (self.combatant)
         self.combatant.delete
       end
