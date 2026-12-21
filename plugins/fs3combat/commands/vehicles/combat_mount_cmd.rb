@@ -36,11 +36,12 @@ module AresMUSH
             return
           end
 
-          mount_type = FS3Combat.resolve_mount_type(combatant, self.mount)
-          if (!mount_type)
-            client.emit_failure t('fs3combat.invalid_mount')
+          result = FS3Combat.resolve_mount_type(combatant, self.mount)
+          if (result[:error])
+            client.emit_failure result[:error]
             return
           end
+          mount_type = result[:type]
 
           is_dragon = FS3Combat.is_dragon_mount?(mount_type)
 
