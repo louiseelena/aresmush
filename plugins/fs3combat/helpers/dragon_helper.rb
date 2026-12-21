@@ -15,10 +15,10 @@ module AresMUSH
       [ types ].flatten.map { |t| t.to_s.strip }
     end
 
-    # The demographic that says what kind of dragon a character has, e.g. "Gold" or "Gold Dragon".
-    def self.dragon_type_demographic
+    # The group (or, failing that, demographic) that says what kind of dragon a
+    # character has, e.g. "Gold" or "Gold Dragon".
+    def self.dragon_type_field
       Global.read_config("fs3combat", "dragon_type_field") || "color"
-    end
 
     # The npc_types entry used for dragon stats (Wounds modifier, etc.).
     def self.dragon_npc_type
