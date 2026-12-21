@@ -10,7 +10,9 @@ module AresMUSH
     #   }
     def self.custom_actions
       {
-        'between' => BetweenAction
+        'between' => BetweenAction,
+        'dragonflame' => DragonflameAction,
+        'firestone' => FirestoneAction
       }
     end
     
