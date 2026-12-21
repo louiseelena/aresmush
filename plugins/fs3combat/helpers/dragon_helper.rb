@@ -59,7 +59,7 @@ module AresMUSH
       FS3Combat.is_dragon_mount?(combatant.mount_type) && !!FS3Combat.dragon_name(combatant)
     end
 
-     Works out the mount type from what was typed after combat/mount.  Returns
+    # Works out the mount type from what was typed after combat/mount.  Returns
     # { type: mount_type } or { error: message }.
     #  - nothing, or the rider's own dragon's name -> their dragon's type, from the 'dragon type' demographic
     #  - a mount type from the config, any capitalisation (Gold Dragon, war horse) -> that type
