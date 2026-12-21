@@ -37,6 +37,29 @@ module AresMUSH
       FS3Combat.is_dragon_mount?(combatant.mount_type) && !!FS3Combat.dragon_name(combatant)
     end
 
+    # Works out the mount type from what was typed after combat/mount:
+    #  - nothing, or the rider's own dragon's name -> the dragon mount type
+    #  - a mount type from the 'mounts' config (any capitalisation) -> that type, spelled as in the config
+    # Returns nil if nothing matches.
+    def self.resolve_mount_type(combatant, typed)
+      dragon = FS3Combat.dragon_name(combatant)
+      typed = typed.to_s.strip
+
+      if (typed.empty?)
+        return dragon ? FS3Combat.dragon_mount_type : nil
+      end
+
+      if (dragon && dragon.strip.upcase == typed.upcase)
+        return FS3Combat.dragon_mount_type
+      end
+
+      # Return the dragon type even if it's missing from the mounts config, so the
+      # command can say what's wrong instead of "not a valid mount type".
+      return FS3Combat.dragon_mount_type if FS3Combat.is_dragon_mount?(typed)
+
+      (FS3Combat.mounts || {}).keys.find { |k| k.upcase == typed.upcase }
+    end
+
     # Name to show for whatever the combatant is riding.
     def self.mount_display_name(combatant)
       FS3Combat.dragon_name(combatant) && FS3Combat.is_dragon_mount?(combatant.mount_type) ?
