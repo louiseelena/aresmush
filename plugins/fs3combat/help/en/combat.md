@@ -60,6 +60,11 @@ The FS3 Combat system is designed to bring some order to the chaos of large comb
 `combat/subdue <target>` - Subdues or disarms a target. 
 `combat/escape` – Attempts to escape while subdued.
 
+`combat/dragonflame <target>` – Your dragon flames one Thread (uses 1 firestone).
+`combat/dragonflame <target> <target> <target>/burst` – A burst of flame spread across up to three Thread (uses 3 firestone).  A burst at a single target hits it several times.
+`combat/firestone` – Your dragon chews firestone, refilling its flame.
+`combat/between` – Takes your dragon between.  Any Thread attacking you this turn is killed, and nothing acting after you this turn can reach you.  Thread that beat you on initiative still get their attack in first.  You must be mounted on your dragon (`combat/mount Dragon`), which uses your 'dragon' demographic for its name.
+
 `combat/randtarget <number of targets>` - Suggests a couple potential targets at random.
 
 ## Gear
