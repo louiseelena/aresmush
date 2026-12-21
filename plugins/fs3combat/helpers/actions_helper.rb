@@ -339,17 +339,23 @@ module AresMUSH
       elsif (called_shot && (attacker_net_successes > 0) && (attacker_net_successes < 2))
         message = t('fs3combat.attack_near_miss', :name => combatant.name, :target => target.name, :weapon => weapon)
       elsif (hit_mount)
-        mount_ko = FS3Combat.resolve_mount_ko(target)
-        if (mount_ko)
-          
-          mount_effect = t('fs3combat.mount_ko')
-          target.inflict_damage('IMPAIR', 'Fall Damage', true, false)
-          target.update(mount_type: nil)
-        else
-          mount_effect =  t('fs3combat.mount_injured')
-        end
+       dragon = FS3Combat.mount_dragon(target)
+        if (dragon)
+          mount_effect = FS3Combat.resolve_dragon_hit(combatant, target, dragon, attacker_net_successes)
+          message = t('fs3combat.attack_hits_dragon', :name => combatant.name, :target => target.name, :weapon => weapon, :dragon => dragon.name, :effect => mount_effect)
+         else
+         mount_ko = FS3Combat.resolve_mount_ko(target)
+          if (mount_ko)
+            
+            mount_effect = t('fs3combat.mount_ko')
+            target.inflict_damage('IMPAIR', 'Fall Damage', true, false)
+            target.update(mount_type: nil)
+          else
+            mount_effect =  t('fs3combat.mount_injured')
+          end
 
         message = t('fs3combat.attack_hits_mount', :name => combatant.name, :target => target.name, :weapon => weapon, :effect => mount_effect)
+        end
       elsif (stopped_by_cover)
         message = t('fs3combat.attack_hits_cover', :name => combatant.name, :target => target.name, :weapon => weapon)
       elsif (attacker_net_successes < 0)
