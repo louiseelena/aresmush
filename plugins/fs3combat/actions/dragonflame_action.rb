@@ -26,7 +26,8 @@ module AresMUSH
         end
 
         return t('fs3combat.dragonflame_needs_dragon') if !FS3Combat.is_dragon_mount?(self.combatant.mount_type)
-        return t('fs3combat.dragonflame_no_weapon_config') if !FS3Combat.weapon(FS3Combat.dragonflame_weapon)
+        return t('fs3combat.dragonflame_no_weapon_config') if !FS3Combat.weapon(FS3Combat.dragonflame_weapon(self.combatant))
+
 
         error = self.parse_targets(names)
         return error if error
