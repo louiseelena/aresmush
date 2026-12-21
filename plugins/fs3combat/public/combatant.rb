@@ -24,6 +24,7 @@ module AresMUSH
     attribute :stress, :type => DataType::Integer, :default => 0
     attribute :freshly_damaged, :type => DataType::Boolean, :default => false
     attribute :gone_between, :type => DataType::Boolean, :default => false
+    attribute :firestone, :type => DataType::Integer
     
     attribute :damage_lethality_mod, :type => DataType::Integer, :default => 0
     attribute :defense_mod, :type => DataType::Integer, :default => 0
