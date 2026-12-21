@@ -73,7 +73,7 @@ module AresMUSH
         if (c.vehicle)
           return c.vehicle.name
         elsif (c.mount_type)
-          return c.mount_type
+          return FS3Combat.mount_display_name(c)
         else
           return ''
         end
