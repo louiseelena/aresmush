@@ -6,19 +6,20 @@ module AresMUSH
       
       attr_accessor :names, :num, :combatant_type
       
-      def parse_args
-        if (cmd.args =~ /=/)
-          args = cmd.parse_args(ArgParser.arg1_equals_arg2_slash_optional_arg3)
-          self.names = titlecase_list_arg(args.arg1, /[ ,]/)
-          self.num = trim_arg(args.arg2)
-          self.combatant_type = titlecase_arg(args.arg3)
-        else
-          args = cmd.parse_args(ArgParser.arg1_slash_optional_arg2)
-          self.names = [ enactor_name ]
-          self.num = titlecase_arg(args.arg1)
-          self.combatant_type = titlecase_arg(args.arg2)
-        end
-      end
+def parse_args
+  if (cmd.args =~ /=/)
+    args = cmd.parse_args(ArgParser.arg1_equals_arg2_slash_optional_arg3)
+    self.names = args.arg1.to_s.split(/[ ,]+/).reject(&:empty?).map { |n| n.sub(/\A\w/, &:upcase) }
+    self.num = trim_arg(args.arg2)
+    self.combatant_type = titlecase_arg(args.arg3)
+  else
+    args = cmd.parse_args(ArgParser.arg1_slash_optional_arg2)
+    self.names = [ enactor_name ]
+    self.num = titlecase_arg(args.arg1)
+    self.combatant_type = titlecase_arg(args.arg2)
+  end
+end
+
 
       def required_args
         [ self.names, self.num ]
