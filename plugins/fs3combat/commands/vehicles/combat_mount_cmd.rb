@@ -18,7 +18,7 @@ module AresMUSH
       end
 
       def required_args
-       # The mount can be left off: a dragonrider with no mount named gets their own dragon.
+        # The mount can be left off: a dragonrider with no mount named gets their own dragon.
         [ self.name ]
       end
       
@@ -29,12 +29,6 @@ module AresMUSH
       
       # The mount is checked in handle rather than in a check_ method, because whether a
       # dragon's name is valid depends on who is mounting.
-       def handle
-         FS3Combat.with_a_combatant(name, client, enactor) do |combat, combatant|     
-           if (combatant.is_in_vehicle?)
-             return
-           end
-      
       def handle
         FS3Combat.with_a_combatant(name, client, enactor) do |combat, combatant|     
           if (combatant.is_in_vehicle?)
@@ -61,12 +55,13 @@ module AresMUSH
           end
              
           combatant.update(mount_type: mount_type)
+
           dragon = is_dragon ? FS3Combat.dragon_name(combatant) : nil
           if (dragon)
             FS3Combat.emit_to_combat combat, t('fs3combat.mounted_dragon', :name => combatant.name, :dragon => dragon)
           else
             FS3Combat.emit_to_combat combat, t('fs3combat.mounted', :name => combatant.name, :mount => mount_type)
-        end
+          end
         end
       end
     end
