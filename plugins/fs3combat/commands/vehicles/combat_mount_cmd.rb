@@ -37,9 +37,19 @@ module AresMUSH
             client.emit_failure t('fs3combat.cant_be_in_both_vehicle_and_mount', :name => combatant.name)
             return
           end
+
+          if (FS3Combat.is_dragon_mount?(self.mount) && !combatant.is_npc? && !FS3Combat.dragon_name(combatant))
+            client.emit_failure t('fs3combat.no_dragon_demographic', :name => combatant.name)
+            return
+          end
              
           combatant.update(mount_type: self.mount)
-          FS3Combat.emit_to_combat combat, t('fs3combat.mounted', :name => combatant.name, :mount => self.mount)
+          dragon = FS3Combat.is_dragon_mount?(self.mount) ? FS3Combat.dragon_name(combatant) : nil
+          if (dragon)
+            FS3Combat.emit_to_combat combat, t('fs3combat.mounted_dragon', :name => combatant.name, :dragon => dragon)
+          else
+            FS3Combat.emit_to_combat combat, t('fs3combat.mounted', :name => combatant.name, :mount => self.mount)
+        end
         end
       end
     end
