@@ -45,7 +45,8 @@ module AresMUSH
           end
         end
         if (c.mount_type)
-          text << "(mnt)"
+          dragon = FS3Combat.is_riding_dragon?(c) ? FS3Combat.dragon_name(c) : nil
+          text << (dragon ? "(#{dragon})" : "(mnt)")
         end
         
         text
