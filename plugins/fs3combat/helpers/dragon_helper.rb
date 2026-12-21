@@ -124,6 +124,63 @@ module AresMUSH
       end
     end
 
+        # ---- Dragonflame ----
+
+    # Name of the weapon (in the fs3combat 'weapons' config) used for flame attacks.
+    def self.dragonflame_weapon
+      Global.read_config("fs3combat", "dragonflame_weapon") || "Dragonflame"
+    end
+
+    # Firestone a dragon starts each combat with (and gets back from combat/firestone).
+    def self.dragonflame_max_ammo
+      Global.read_config("fs3combat", "dragonflame_max_ammo") || 6
+    end
+
+    # Firestone used by a burst.  This is also the most targets a burst can have.
+    def self.dragonflame_burst_ammo
+      Global.read_config("fs3combat", "dragonflame_burst_ammo") || 3
+    end
+
+    def self.dragonflame_threads_only?
+      setting = Global.read_config("fs3combat", "dragonflame_threads_only")
+      setting.nil? ? true : setting
+    end
+
+    # Nil means the dragon hasn't flamed yet this combat, so it has a full load.
+    def self.firestone_left(combatant)
+      combatant.firestone.nil? ? FS3Combat.dragonflame_max_ammo : combatant.firestone
+    end
+
+    def self.spend_firestone(combatant, amount)
+      left = [ FS3Combat.firestone_left(combatant) - amount, 0 ].max
+      combatant.update(firestone: left)
+      return nil if left > 0
+      t('fs3combat.dragonflame_firestone_empty', :name => combatant.name, :dragon => FS3Combat.mount_display_name(combatant))
+    end
+
+    # One gout of flame at one target.  Uses the dragonflame weapon's stats and skill,
+    # not the rider's own weapon.
+    def self.flame_target(combatant, target)
+      weapon = FS3Combat.dragonflame_weapon
+      dragon = FS3Combat.mount_display_name(combatant)
+
+      if (target.gone_between)
+        return [ t('fs3combat.attack_target_between', :name => dragon, :target => target.name) ]
+      end
+
+      attack_roll = FS3Combat.roll_attack(combatant, target, 0, weapon)
+      defense_roll = FS3Combat.roll_defense(target, weapon)
+      net = attack_roll - defense_roll
+
+      combatant.log "Dragonflame: #{dragon} at #{target.name} attack=#{attack_roll} defense=#{defense_roll} net=#{net}"
+
+      if (attack_roll <= 0 || net < 0)
+        return [ t('fs3combat.dragonflame_misses', :dragon => dragon, :target => target.name) ]
+      end
+
+      FS3Combat.resolve_attack(combatant, dragon, target, weapon, net)
+    end
+
     # ---- Between ----
 
     def self.is_thread?(combatant)
