@@ -183,17 +183,24 @@ module AresMUSH
       Global.read_config("fs3combat", "dragonflame_weapon") || "Dragonflame"
     end
 
-    # Firestone a dragon starts each combat with (and gets back from combat/firestone).
+     # Firestone a dragon starts each combat with (and gets back from combat/firestone).
     def self.dragonflame_max_ammo(combatant = nil)
-      default_ammo = FS3Combat.weapon_stat(FS3Combat.dragonflame_weapon(combatant), "ammo") ||
-                     Global.read_config("fs3combat", "dragonflame_max_ammo") || 6
-      return default_ammo.to_i if !combatant || combatant.is_npc?
+      weapon = FS3Combat.dragonflame_weapon(combatant)
+      base_ammo = (FS3Combat.weapon_stat(weapon, "ammo") ||
+                   Global.read_config("fs3combat", "dragonflame_max_ammo") || 6).to_i
+      return base_ammo if !combatant || combatant.is_npc?
 
       color = combatant.character.group('color').to_s.strip
-      return default_ammo.to_i if color.empty?
+      return base_ammo if color.empty?
 
-      special_ammo = FS3Combat.weapon_special_stat(color.capitalize, "ammo")
-      special_ammo ? special_ammo.to_i : default_ammo.to_i
+      specials = Global.read_config("fs3combat", "weapon_specials") || {}
+      matched_key = specials.keys.find { |k| k.to_s.upcase == color.upcase }
+      special_ammo = matched_key ? specials[matched_key]["ammo"] : nil
+
+      # If you want the special's ammo to REPLACE the base ammo, use:
+      special_ammo ? special_ammo.to_i : base_ammo
+      # (Or if your specials use modifiers like +2 / -2 like standard AresMUSH specials,
+      #  change the line above to: base_ammo + special_ammo.to_i)
     end
 
     # Firestone used by a burst.  This is also the most targets a burst can have.
