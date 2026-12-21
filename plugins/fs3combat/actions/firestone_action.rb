@@ -21,7 +21,7 @@ module AresMUSH
       end
 
       def resolve
-        self.combatant.update(firestone: FS3Combat.dragonflame_max_ammo)
+        self.combatant.update(firestone: FS3Combat.dragonflame_max_ammo(self.combatant))
         [ t('fs3combat.firestone_resolution_msg', :name => self.name, :dragon => self.mount_name) ]
       end
     end
