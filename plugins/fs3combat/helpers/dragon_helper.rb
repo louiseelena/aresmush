@@ -34,7 +34,17 @@ module AresMUSH
     # ---- Dragons ----
 
     def self.is_dragon_mount?(mount_type)
-      !!mount_type && mount_type.upcase == FS3Combat.dragon_mount_type.upcase
+      return false if !mount_type
+      FS3Combat.dragon_mount_types.any? { |t| t.upcase == mount_type.to_s.strip.upcase }
+    end
+
+    # The mount type of this character's own dragon, from their 'dragon type' demographic.
+    # "Gold" and "Gold Dragon" both match a "Gold Dragon" mount.  Nil if unset or unknown.
+    def self.dragon_mount_type_for(combatant)
+      return nil if !combatant || combatant.is_npc?
+      colour = combatant.character.demographic(FS3Combat.dragon_type_demographic).to_s.strip.upcase
+      return nil if colour.empty?
+      FS3Combat.dragon_mount_types.find { |t| t.upcase == colour || t.upcase == "#{colour} DRAGON" }
     end
 
     # The dragon's name, taken from the rider's 'dragon' demographic.  Nil for NPCs
@@ -49,27 +59,28 @@ module AresMUSH
       FS3Combat.is_dragon_mount?(combatant.mount_type) && !!FS3Combat.dragon_name(combatant)
     end
 
-    # Works out the mount type from what was typed after combat/mount:
-    #  - nothing, or the rider's own dragon's name -> the dragon mount type
-    #  - a mount type from the 'mounts' config (any capitalisation) -> that type, spelled as in the config
-    # Returns nil if nothing matches.
+     Works out the mount type from what was typed after combat/mount.  Returns
+    # { type: mount_type } or { error: message }.
+    #  - nothing, or the rider's own dragon's name -> their dragon's type, from the 'dragon type' demographic
+    #  - a mount type from the config, any capitalisation (Gold Dragon, war horse) -> that type
     def self.resolve_mount_type(combatant, typed)
       dragon = FS3Combat.dragon_name(combatant)
       typed = typed.to_s.strip
 
-      if (typed.empty?)
-        return dragon ? FS3Combat.dragon_mount_type : nil
+      if (typed.empty? || (dragon && dragon.strip.upcase == typed.upcase))
+        return { error: t('fs3combat.no_dragon_demographic', :name => combatant.name) } if !dragon
+
+      type = FS3Combat.dragon_mount_type_for(combatant)
+        if (!type)
+          return { error: t('fs3combat.no_dragon_type', :name => combatant.name, :dragon => dragon,
+            :demographic => FS3Combat.dragon_type_demographic, :types => FS3Combat.dragon_mount_types.join(", ")) }
+        end
+        return { type: type }
       end
 
-      if (dragon && dragon.strip.upcase == typed.upcase)
-        return FS3Combat.dragon_mount_type
-      end
-
-      # Return the dragon type even if it's missing from the mounts config, so the
-      # command can say what's wrong instead of "not a valid mount type".
-      return FS3Combat.dragon_mount_type if FS3Combat.is_dragon_mount?(typed)
-
-      (FS3Combat.mounts || {}).keys.find { |k| k.upcase == typed.upcase }
+      match = FS3Combat.dragon_mount_types.find { |k| k.upcase == typed.upcase } ||
+              (FS3Combat.mounts || {}).keys.find { |k| k.upcase == typed.upcase }
+      match ? { type: match } : { error: t('fs3combat.invalid_mount') }
     end
 
     # Name to show for whatever the combatant is riding.
