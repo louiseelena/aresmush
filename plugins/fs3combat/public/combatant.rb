@@ -23,6 +23,7 @@ module AresMUSH
     attribute :team, :type => DataType::Integer, :default => 1
     attribute :stress, :type => DataType::Integer, :default => 0
     attribute :freshly_damaged, :type => DataType::Boolean, :default => false
+    attribute :gone_between, :type => DataType::Boolean, :default => false
     
     attribute :damage_lethality_mod, :type => DataType::Integer, :default => 0
     attribute :defense_mod, :type => DataType::Integer, :default => 0
@@ -170,6 +171,11 @@ module AresMUSH
       wounds.each do |d|
         if (d.is_mock)
           d.delete
+        end
+      end
+      if (self.character && self.character.dragon_mount)
+        self.character.dragon_mount.damage.each do |d|
+          d.delete if d.is_mock
         end
       end
     end
