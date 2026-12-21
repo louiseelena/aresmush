@@ -3,9 +3,21 @@ module AresMUSH
 
     # ---- Config ----
 
-    # The mount type (from the fs3combat 'mounts' config) that means "riding your dragon".
-    def self.dragon_mount_type
-      Global.read_config("fs3combat", "dragon_mount_type") || "Dragon"
+    # The mount types (from the fs3combat 'mounts' config) that count as dragons.
+    # Set dragon_mount_types to a list in the config, or leave it out to treat every
+    # mount whose name ends in "Dragon" (Gold Dragon, Bronze Dragon...) as a dragon.
+    def self.dragon_mount_types
+      types = Global.read_config("fs3combat", "dragon_mount_types")
+      if (!types)
+        single = Global.read_config("fs3combat", "dragon_mount_type")
+        types = single ? [ single ] : (FS3Combat.mounts || {}).keys.select { |k| k.to_s.strip.upcase.end_with?("DRAGON") }
+      end
+      [ types ].flatten.map { |t| t.to_s.strip }
+    end
+
+    # The demographic that says what kind of dragon a character has, e.g. "Gold" or "Gold Dragon".
+    def self.dragon_type_demographic
+      Global.read_config("fs3combat", "dragon_type_demographic") || "color"
     end
 
     # The npc_types entry used for dragon stats (Wounds modifier, etc.).
