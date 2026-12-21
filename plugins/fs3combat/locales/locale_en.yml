@@ -308,6 +308,13 @@ en:
         
         mount_ko: "(Mount %xrKOed%xn - %xyImpaired%xn wound from fall damage)"
         mount_injured: "(Mount INJURED)"
+
+        attack_hits_dragon: "%{name} attacks %{target} with %{weapon} and hits %{dragon}. %{effect}"
+        dragon_wounded: "(%{dragon} takes a %{damage} wound)"
+        dragon_ko: "(%{dragon} is %xrout of the fight%xn and %{name} falls - %xyImpaired%xn wound from fall damage)"
+        mounted_dragon: "%{name} is mounted on %{dragon}."
+        no_dragon_demographic: "%{name} doesn't have a dragon set.  Set the 'dragon' demographic first."
+        attack_target_between: "%{name} attacks %{target}, but they've already gone %xhbetween%xn."
         
         burst_fire_not_allowed: "You need an automatic weapon to do burst or fullauto fire."
         invalid_called_shot_loc: "That is not a valid called shot location.  See combat/hitlocs <target>."
@@ -393,6 +400,11 @@ en:
         escape_action_success: "%{name} escapes from %{target}."
         escape_action_failed: "%{name} tries to escape from %{target} but is still subdued."
         must_escape_first: "Subdued characters must escape first."
+        between_needs_dragon: "You must be mounted on a dragon to go between."
+        between_action_msg_long: "%{name} will take %{dragon} between this turn."
+        between_action_msg_short: "Between"
+        between_action_no_threads: "%{name} and %{dragon} go %xhbetween%xn and out of harm's way."
+        between_action_kills_threads: "%{name} and %{dragon} go %xhbetween%xn, and the cold of between kills %{threads}."
         continues_subduing: "%{name} continues to subdue %{target}."
         
         # ----------------------------
