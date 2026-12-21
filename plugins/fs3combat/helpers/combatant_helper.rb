@@ -1,9 +1,11 @@
 module AresMUSH
   module FS3Combat
     
-    def self.roll_attack(combatant, target, mod = 0)
-      ability = FS3Combat.weapon_stat(combatant.weapon, "skill")
-      accuracy_mod = FS3Combat.weapon_stat(combatant.weapon, "accuracy")
+    # weapon lets special attacks (like dragonflame) roll with something other than the combatant's own weapon.
+    def self.roll_attack(combatant, target, mod = 0, weapon = nil)
+      weapon = weapon || combatant.weapon
+      ability = FS3Combat.weapon_stat(weapon, "skill")
+      accuracy_mod = FS3Combat.weapon_stat(weapon, "accuracy")
       special_mod = combatant.attack_mod
       damage_mod = combatant.total_damage_mod
       stance_mod = combatant.attack_stance_mod
